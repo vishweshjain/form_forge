@@ -1,0 +1,36 @@
+<header class="palette-head">
+  <h2>Fields</h2>
+  <p>Click or drag a field into the builder.</p>
+</header>
+
+<div
+  class="palette"
+  cdkDropList
+  id="paletteList"
+  [cdkDropListConnectedTo]="['canvasList']"
+  [cdkDropListSortingDisabled]="true"
+>
+  @for (def of definitions; track def.type) {
+    <button
+      type="button"
+      class="palette-item"
+      cdkDrag
+      [cdkDragData]="def.type"
+      (click)="add(def.type)"
+      [attr.aria-label]="'Add ' + def.label + ' field'"
+    >
+      <span class="palette-item__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path [attr.d]="def.icon" />
+        </svg>
+      </span>
+      <span class="palette-item__text">
+        <span class="palette-item__label">{{ def.label }}</span>
+        <span class="palette-item__desc">{{ def.description }}</span>
+      </span>
+      <span class="palette-item__grip" aria-hidden="true">⠿</span>
+
+      <div class="palette-item__placeholder" *cdkDragPlaceholder></div>
+    </button>
+  }
+</div>

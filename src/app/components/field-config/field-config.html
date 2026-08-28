@@ -1,0 +1,149 @@
+@if (!selected()) {
+  <div class="config-empty">
+    <div class="config-empty__icon" aria-hidden="true">⚙️</div>
+    <p class="config-empty__title">No field selected</p>
+    <p class="config-empty__hint">Select a field in the builder to configure its properties.</p>
+  </div>
+} @else {
+  <header class="config-head">
+    <span class="config-head__badge">{{ selected()!.type }}</span>
+    <h2>Field settings</h2>
+  </header>
+
+  <div class="config-body">
+    <label class="field">
+      <span class="field__label">Label</span>
+      <input
+        type="text"
+        class="input"
+        [value]="selected()!.label"
+        (input)="update({ label: asInput($event).value })"
+        placeholder="Field label"
+      />
+    </label>
+
+    <label class="field">
+      <span class="field__label">Placeholder</span>
+      <input
+        type="text"
+        class="input"
+        [value]="selected()!.placeholder"
+        (input)="update({ placeholder: asInput($event).value })"
+        placeholder="Placeholder text"
+      />
+    </label>
+
+    <label class="field">
+      <span class="field__label">Help text</span>
+      <input
+        type="text"
+        class="input"
+        [value]="selected()!.helpText"
+        (input)="update({ helpText: asInput($event).value })"
+        placeholder="Optional helper text"
+      />
+    </label>
+
+    <label class="field field--switch">
+      <span class="field__label">Required</span>
+      <input
+        type="checkbox"
+        class="switch"
+        [checked]="selected()!.required"
+        (change)="update({ required: asCheckbox($event).checked })"
+      />
+    </label>
+
+    <div class="field">
+      <span class="field__label">Default value</span>
+
+      @switch (selected()!.type) {
+        @case ('checkbox') {
+          <label class="inline-check">
+            <input
+              type="checkbox"
+              [checked]="!!selected()!.defaultValue"
+              (change)="update({ defaultValue: asCheckbox($event).checked })"
+            />
+            <span>Checked by default</span>
+          </label>
+        }
+        @case ('number') {
+          <input
+            type="number"
+            class="input"
+            [value]="selected()!.defaultValue ?? ''"
+            (input)="update({ defaultValue: asNumber($event) })"
+          />
+        }
+        @case ('date') {
+          <input
+            type="date"
+            class="input"
+            [value]="selected()!.defaultValue ?? ''"
+            (input)="update({ defaultValue: asInput($event).value })"
+          />
+        }
+        @case ('select') {
+          <select
+            class="input"
+            [value]="selected()!.defaultValue"
+            (change)="update({ defaultValue: asInput($event).value })"
+          >
+            <option value="">— No default —</option>
+            @for (opt of selected()!.options; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        }
+        @case ('radio') {
+          <select
+            class="input"
+            [value]="selected()!.defaultValue"
+            (change)="update({ defaultValue: asInput($event).value })"
+          >
+            <option value="">— No default —</option>
+            @for (opt of selected()!.options; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        }
+        @default {
+          <input
+            type="text"
+            class="input"
+            [value]="selected()!.defaultValue ?? ''"
+            (input)="update({ defaultValue: asInput($event).value })"
+          />
+        }
+      }
+    </div>
+
+    @if (supportsOptions) {
+      <div class="field">
+        <span class="field__label">Options</span>
+        <div class="options" [formGroup]="optionsForm()">
+          <div formArrayName="options">
+            @for (control of options.controls; track $index) {
+              <div class="option-row" [formGroupName]="$index">
+                <input type="text" class="input" formControlName="label" placeholder="Label" />
+                <input type="text" class="input" formControlName="value" placeholder="value" />
+                <button
+                  type="button"
+                  class="icon-btn icon-btn--danger"
+                  aria-label="Remove option"
+                  (click)="removeOption($index)"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+              </div>
+            }
+          </div>
+          <button type="button" class="btn btn-soft" (click)="addOption()">+ Add option</button>
+        </div>
+      </div>
+    }
+  </div>
+}

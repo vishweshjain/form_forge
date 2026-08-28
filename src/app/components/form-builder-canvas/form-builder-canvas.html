@@ -1,0 +1,91 @@
+<header class="canvas-head">
+  <div>
+    <h2>Form Builder</h2>
+    <p>{{ fields().length }} field{{ fields().length === 1 ? '' : 's' }} in this form.</p>
+  </div>
+  @if (fields().length) {
+    <button type="button" class="btn btn-ghost" (click)="clearAll()">
+      Clear all
+    </button>
+  }
+</header>
+
+<div
+  class="canvas"
+  cdkDropList
+  id="canvasList"
+  [cdkDropListConnectedTo]="['paletteList']"
+  (cdkDropListDropped)="drop($event)"
+>
+  @if (fields().length === 0) {
+    <div class="empty">
+      <div class="empty__icon" aria-hidden="true">🧩</div>
+      <p class="empty__title">Your form is empty</p>
+      <p class="empty__hint">Add fields from the palette on the left, or drag them here.</p>
+    </div>
+  }
+
+  @for (field of fields(); track field.id) {
+    <div
+      class="field-card"
+      cdkDrag
+      [cdkDragData]="field.id"
+      [class.field-card--selected]="field.id === selectedId()"
+      (click)="select(field.id)"
+    >
+      <div class="field-card__main">
+        <span class="field-card__handle" cdkDragHandle aria-label="Drag to reorder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="9" cy="6" r="1.4" /><circle cx="15" cy="6" r="1.4" />
+            <circle cx="9" cy="12" r="1.4" /><circle cx="15" cy="12" r="1.4" />
+            <circle cx="9" cy="18" r="1.4" /><circle cx="15" cy="18" r="1.4" />
+          </svg>
+        </span>
+        <span class="field-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path [attr.d]="iconFor(field.type)" />
+          </svg>
+        </span>
+        <span class="field-card__info">
+          <span class="field-card__label">
+            {{ field.label || 'Untitled field' }}
+            @if (field.required) {
+              <span class="req" title="Required">*</span>
+            }
+          </span>
+          <span class="field-card__type">{{ field.type }}</span>
+        </span>
+      </div>
+
+      <div class="field-card__actions">
+        <button
+          type="button"
+          class="icon-btn"
+          title="Duplicate"
+          aria-label="Duplicate field"
+          (click)="$event.stopPropagation(); duplicate(field.id)"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="icon-btn icon-btn--danger"
+          title="Delete"
+          aria-label="Delete field"
+          (click)="$event.stopPropagation(); remove(field.id)"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V6" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="field-card__preview" *cdkDragPreview>
+        <span class="field-card__label">{{ field.label || 'Untitled field' }}</span>
+        <span class="field-card__type">{{ field.type }}</span>
+      </div>
+    </div>
+  }
+</div>

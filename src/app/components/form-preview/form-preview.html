@@ -1,0 +1,90 @@
+<header class="preview-head">
+  <div>
+    <h2>Live Preview</h2>
+    <p>Fill the form and submit to see the output.</p>
+  </div>
+  <div class="preview-head__actions">
+    <button type="button" class="btn btn-ghost" (click)="reset()">Reset</button>
+    <button type="button" class="btn btn-primary" (click)="submit()">Submit</button>
+  </div>
+</header>
+
+<div class="preview-body">
+  @if (fields().length === 0) {
+    <div class="preview-empty">
+      <p>Add fields to see a live, validating preview here.</p>
+    </div>
+  } @else {
+    <form class="generated" [formGroup]="form()" (submit)="$event.preventDefault(); submit()" novalidate>
+      @for (field of fields(); track field.id) {
+        <div class="pf-field" [class.pf-field--error]="isInvalid(field)">
+          <label class="pf-field__label" [attr.for]="field.id">
+            {{ field.label || 'Untitled' }}
+            @if (field.required) {
+              <span class="req">*</span>
+            }
+          </label>
+
+          @switch (field.type) {
+            @case ('text') {
+              <input type="text" class="input" [id]="field.id" [formControlName]="field.id" [placeholder]="field.placeholder" />
+            }
+            @case ('email') {
+              <input type="email" class="input" [id]="field.id" [formControlName]="field.id" [placeholder]="field.placeholder" />
+            }
+            @case ('password') {
+              <input type="password" class="input" [id]="field.id" [formControlName]="field.id" [placeholder]="field.placeholder" />
+            }
+            @case ('number') {
+              <input type="number" class="input" [id]="field.id" [formControlName]="field.id" [placeholder]="field.placeholder" />
+            }
+            @case ('date') {
+              <input type="date" class="input" [id]="field.id" [formControlName]="field.id" />
+            }
+            @case ('select') {
+              <select class="input" [id]="field.id" [formControlName]="field.id">
+                <option value="" disabled>Select an option…</option>
+                @for (opt of field.options; track opt.value) {
+                  <option [value]="opt.value">{{ opt.label }}</option>
+                }
+              </select>
+            }
+            @case ('radio') {
+              <div class="radio-group">
+                @for (opt of field.options; track opt.value) {
+                  <label class="radio">
+                    <input type="radio" [formControlName]="field.id" [value]="opt.value" />
+                    <span>{{ opt.label }}</span>
+                  </label>
+                }
+              </div>
+            }
+            @case ('checkbox') {
+              <label class="checkbox">
+                <input type="checkbox" [formControlName]="field.id" />
+                <span>{{ field.placeholder || 'Yes' }}</span>
+              </label>
+            }
+          }
+
+          @if (field.helpText) {
+            <p class="pf-field__help">{{ field.helpText }}</p>
+          }
+          @if (isInvalid(field)) {
+            <p class="pf-field__error">{{ errorMessage(field) }}</p>
+          }
+        </div>
+      }
+    </form>
+
+    @if (submitted()) {
+      <div class="result">
+        <div class="result__head">
+          <span class="result__title">Submitted data</span>
+          <span class="result__badge">Valid</span>
+        </div>
+        <pre class="result__json">{{ submitted() | json }}</pre>
+      </div>
+    }
+  }
+</div>
